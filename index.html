@@ -19,31 +19,68 @@ body{
   overflow:hidden;
 }
 
-/* VIDEO */
-.bg-video{
+/* ⚡ FONDO */
+.bg{
   position:absolute;
   width:100%;
   height:100%;
-  object-fit:cover;
+  background:black;
+  z-index:-3;
+}
+
+/* ⚡ RAYOS */
+.lightning{
+  position:absolute;
+  width:2px;
+  height:100%;
+  background:yellow;
+  opacity:0;
+  animation:flash 3s infinite;
   z-index:-2;
 }
 
-.overlay{
+.lightning:nth-child(2){ left:20%; animation-delay:1s; }
+.lightning:nth-child(3){ left:60%; animation-delay:2s; }
+
+@keyframes flash{
+  0%,90%,100%{opacity:0;}
+  92%{opacity:1;}
+  94%{opacity:0;}
+  96%{opacity:1;}
+}
+
+/* ✨ PARTÍCULAS */
+.particles{
   position:absolute;
-  inset:0;
-  background:rgba(0,0,0,0.6);
+  width:100%;
+  height:100%;
+  overflow:hidden;
   z-index:-1;
 }
 
-/* TOP BAR */
+.particles span{
+  position:absolute;
+  width:3px;
+  height:3px;
+  background:yellow;
+  border-radius:50%;
+  opacity:0.7;
+  animation:float 10s linear infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(100vh); opacity:0;}
+  10%{opacity:1;}
+  100%{transform:translateY(-10vh); opacity:0;}
+}
+
+/* TOP */
 .topbar{
-  width:100%;
   height:60px;
   display:flex;
   align-items:center;
   justify-content:space-between;
   padding:0 20px;
-  background:black;
   border-bottom:1px solid #222;
 }
 
@@ -52,58 +89,43 @@ body{
   font-weight:bold;
 }
 
-/* MENU CENTRADO */
+/* MENU */
 .menu{
   position:absolute;
   left:50%;
   transform:translateX(-50%);
   display:flex;
   gap:25px;
-  font-size:14px;
 }
 
 .menu a{
   color:#bbb;
   text-decoration:none;
-  transition:0.2s;
 }
 
 .menu a:hover{
   color:yellow;
-  transform:scale(1.1);
 }
 
-/* USER DISPLAY (TOP RIGHT) */
+/* USER */
 .user-box{
   display:flex;
   align-items:center;
   gap:10px;
-  background:#111;
-  padding:5px 10px;
-  border-radius:12px;
-  border:1px solid #333;
 }
 
 .user-avatar{
   width:28px;
   height:28px;
   border-radius:50%;
-  background:gray;
   overflow:hidden;
 }
 
 .user-avatar img{
   width:100%;
-  height:100%;
-  object-fit:cover;
 }
 
-.user-name{
-  font-size:13px;
-  color:yellow;
-}
-
-/* CENTER */
+/* CENTRO */
 .center{
   height:calc(100vh - 60px);
   display:flex;
@@ -114,71 +136,55 @@ body{
 .login{
   background:yellow;
   color:black;
-  padding:18px 45px;
+  padding:20px 50px;
   border:none;
-  border-radius:35px;
+  border-radius:40px;
   font-size:20px;
   font-weight:bold;
   cursor:pointer;
   box-shadow:0 0 25px yellow;
 }
 
-/* AUDIO PANEL */
+/* AUDIO */
 .audio-panel{
   position:fixed;
   bottom:20px;
   right:20px;
-  background:rgba(17,17,17,0.9);
-  padding:12px;
-  border-radius:12px;
-  border:1px solid #333;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
-  width:170px;
-  backdrop-filter: blur(6px);
+  background:#111;
+  padding:10px;
+  border-radius:10px;
 }
 
 .audio-panel button{
   background:yellow;
   border:none;
   padding:6px;
-  font-weight:bold;
   cursor:pointer;
-  border-radius:6px;
 }
 
 .audio-panel input{
-  width:100%;
+  width:120px;
   accent-color:yellow;
 }
-
-.audio-title{
-  font-size:12px;
-  color:yellow;
-  text-align:center;
-  font-weight:bold;
-}
-
-audio{display:none;}
 </style>
 </head>
 
 <body>
 
-<!-- VIDEO -->
-<video class="bg-video" autoplay muted loop playsinline>
-  <source src="./fondo.mp4" type="video/mp4">
-</video>
+<div class="bg"></div>
 
-<div class="overlay"></div>
+<div class="lightning"></div>
+<div class="lightning"></div>
+<div class="lightning"></div>
+
+<!-- PARTÍCULAS -->
+<div class="particles" id="particles"></div>
 
 <!-- AUDIO -->
 <audio id="music" src="./music.mp3" loop></audio>
 
-<!-- TOP BAR -->
+<!-- TOP -->
 <div class="topbar">
-
   <div class="logo">⚡ RTM EXTRADITABLE</div>
 
   <div class="menu">
@@ -188,39 +194,33 @@ audio{display:none;}
     <a href="#">Servidores</a>
   </div>
 
-  <!-- USER INFO -->
   <div class="user-box">
     <div class="user-avatar">
-      <img id="avatar" src="https://i.imgur.com/placeholder.png" alt="avatar">
+      <img src="https://i.imgur.com/7k12p.png">
     </div>
-    <div class="user-name" id="username">Invitado</div>
   </div>
-
 </div>
 
-<!-- CENTER -->
+<!-- CENTRO -->
 <div class="center">
-  <button class="login" onclick="loginDiscord()">INICIAR SESIÓN</button>
+  <button class="login" onclick="startMusic()">INICIAR SESIÓN</button>
 </div>
 
-<!-- AUDIO PANEL -->
+<!-- AUDIO -->
 <div class="audio-panel">
-  <div class="audio-title">🎧 CONTROL DE MÚSICA</div>
-  <button onclick="toggleMusic()">▶ Play / Pause</button>
+  <button onclick="toggleMusic()">▶</button>
   <input type="range" min="0" max="1" step="0.1" value="0.5" oninput="setVolume(this.value)">
 </div>
 
 <script>
 const music = document.getElementById("music");
-const username = document.getElementById("username");
-const avatar = document.getElementById("avatar");
 let playing = false;
 
-// autoplay intento
-window.addEventListener("load", ()=>{
-  music.play().catch(()=>{});
+// música al click
+function startMusic(){
+  music.play();
   playing = true;
-});
+}
 
 function toggleMusic(){
   if(playing){
@@ -236,13 +236,19 @@ function setVolume(v){
   music.volume = v;
 }
 
-// Simulación login Discord (reemplaza con OAuth real)
-function loginDiscord(){
-  username.innerText = "UsuarioDiscord";
-  avatar.src = "https://i.imgur.com/7k12p.png";
-  alert("Login simulado. Aquí luego conectas Discord real con OAuth2.");
+/* partículas */
+const container = document.getElementById("particles");
+
+for(let i=0;i<60;i++){
+  const dot = document.createElement("span");
+  dot.style.left = Math.random()*100 + "%";
+  dot.style.animationDuration = (5 + Math.random()*10) + "s";
+  dot.style.opacity = Math.random();
+  container.appendChild(dot);
 }
 </script>
 
+</body>
+</html>
 </body>
 </html>
